@@ -96,6 +96,6 @@ SudokuSolver/
 
 ## Equipe
 
-- **Ana Luiza** 
-- **Jenifer Carolina** 
-- **João Filipe** 
+- **Ana Luiza Silva Rodrigues** 
+- **Jenifer Carolina de Freitas Santos Silva** 
+- **João Filipe Fonseca de Oliveira** 
