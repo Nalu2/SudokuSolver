@@ -26,6 +26,19 @@ st.markdown( #Perdi mais tempo do que devia mexendo só aqui
     unsafe_allow_html=True,
 )
 
+# Grade oficial da atividade 
+EXAMPLE = [
+    [5, 3, 0, 0, 7, 0, 0, 0, 0],
+    [6, 0, 0, 1, 9, 5, 0, 0, 0],
+    [0, 9, 8, 0, 0, 0, 0, 6, 0],
+    [8, 0, 0, 0, 6, 0, 0, 0, 3],
+    [4, 0, 0, 8, 0, 3, 0, 0, 1],
+    [7, 0, 0, 0, 2, 0, 0, 0, 6],
+    [0, 6, 0, 0, 0, 0, 2, 8, 0],
+    [0, 0, 0, 4, 1, 9, 0, 0, 5],
+    [0, 0, 0, 0, 8, 0, 0, 7, 9],
+]
+
 
 def board_to_html(solution, board):
     rows = ""
@@ -39,6 +52,33 @@ def board_to_html(solution, board):
     return f'<table class="sudoku">{rows}</table>'
 
 
+def load_example():  # preenche as caixas com a grade oficial
+    for row in range(9):
+        for col in range(9):
+            st.session_state[f"{row}_{col}"] = str(EXAMPLE[row][col]) if EXAMPLE[row][col] else ""
+
+
+def clear_board():  # esvazia todas as caixas
+    for row in range(9):
+        for col in range(9):
+            st.session_state[f"{row}_{col}"] = ""
+
+
+def has_repeated(board):  # True se algum número se repete numa linha, coluna ou bloco
+    groups = []
+    for i in range(9):
+        groups.append([board[i][j] for j in range(9)])
+        groups.append([board[j][i] for j in range(9)])
+    for block_row in (0, 3, 6):
+        for block_col in (0, 3, 6):
+            groups.append([board[block_row + i][block_col + j] for i in range(3) for j in range(3)])
+    for group in groups:
+        numbers = [number for number in group if number != 0]
+        if len(numbers) != len(set(numbers)):
+            return True
+    return False
+
+
 st.title("Sudoku SAT")
 
 with st.form("sudoku"):
@@ -49,11 +89,17 @@ with st.form("sudoku"):
             values.append([columns[col].text_input(f"{row + 1},{col + 1}", max_chars=1, key=f"{row}_{col}", label_visibility="collapsed") for col in range(9)])
     submitted = st.form_submit_button("Resolver", type="primary")
 
+left, right = st.columns(2)
+left.button("Carregar exemplo", on_click=load_example, use_container_width=True)
+right.button("Limpar", on_click=clear_board, use_container_width=True)
+
 if submitted:
     if any(value and value not in "123456789" for line in values for value in line):
         st.warning("Use apenas números de 1 a 9.")
     else:
         board = [[int(value) if value else 0 for value in line] for line in values]
+        if has_repeated(board):
+            st.warning("A grade tem números repetidos.")
         solution = solve_sudoku(board)
         if solution is None:
             st.error("Este sudoku não tem solução.")
